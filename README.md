@@ -1,32 +1,30 @@
-# React + TypeScript + Vite
+# RPA Monitor
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A live dashboard for a simulated fleet of automation projects. It loads 50,000 rows, then receives 5 to 50 row updates every 200 ms.
 
-Currently, two official plugins are available:
+Built in one day for a frontend competition that banned data-grid and virtualization libraries, so the grid is written from scratch.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Virtualized grid with multi-column sorting, filters and search
+- Pause and resume, with updates buffered while paused
+- Live totals, status alerts and charts
+- CSV snapshot export in a Web Worker, so the page stays responsive
+- Theme and layout remembered between visits
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## How it stays fast
 
-## Expanding the Oxlint configuration
+- **State lives outside React.** `src/state/StateEngine.ts` holds the rows, filters, sorting and pause buffer, and updates totals incrementally.
+- **Only visible rows exist in the DOM.** `src/components/VirtualizedGrid.tsx` keeps a small pool of row elements and changes their contents directly as you scroll.
+- **Summary updates are batched** with `requestAnimationFrame`.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+The data is simulated: `public/dataStream.js` reads `public/automation_projects.csv` and generates the updates.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+Built with React, TypeScript, Vite and Chart.js.
+
+## Run it
+
+```sh
+npm install
+npm run dev
 ```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
